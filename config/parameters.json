@@ -1,0 +1,28 @@
+{
+  "model_executable_path": "./dummy_model", "parameters": [
+    {
+      "name": "par1",
+      "initial": 0.0,
+      "min": -1.0,
+      "max": 1.0,
+      "type": "continuous"
+    },
+    {
+      "name": "par2",
+      "initial": 10.0,
+      "min": 0.0,
+      "max": 20.0,
+      "type": "continuous"
+    }
+  ],
+  "criteria": [
+    {
+      "name": "criterion1",
+      "snippet": "def evaluate(vars):\n    # Example: return the mean of variable 'temp'\n    return float(vars['temp'].mean())"
+    },
+    {
+      "name": "criterion2",
+      "snippet": "def evaluate(vars):\n    # Example: return the max of variable 'precip'\n    return float(vars['precip'].max())"
+    }
+  ]
+}

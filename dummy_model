@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+
+"""Dummy model executable.
+
+This script mimics a compiled model binary. It reads the ASCII parameter file
+`params.txt` (produced by `calibrate.py`) and writes a minimal NetCDF output
+file `output.nc` with two variables `temp` and `precip`. The content is dummy
+data sufficient for the example criteria evaluations.
+"""
+
+import json
+import sys
+from pathlib import Path
+import numpy as np
+import netCDF4
+
+# Paths (relative to the working directory inside the Docker container)
+PARAMS_FILE = Path("params.txt")
+OUTPUT_FILE = Path("output.nc")
+
+def read_params(params_path: Path):
+    """Read the ASCII parameters file.
+
+    Expected format: ``par1_name,par1_val,par2_name,par2_val,...``
+    Returns a dict mapping parameter names to float values.
+    """
+    if not params_path.is_file():
+        print(f"Parameters file {params_path} not found", file=sys.stderr)
+        sys.exit(1)
+    content = params_path.read_text().strip()
+    # Remove potential trailing comma
+    if content.endswith(","):
+        content = content[:-1]
+    parts = content.split(",")
+    if len(parts) % 2 != 0:
+        print("Malformed parameters file: odd number of items", file=sys.stderr)
+        sys.exit(1)
+    params = {}
+    for i in range(0, len(parts), 2):
+        name = parts[i]
+        try:
+            value = float(parts[i + 1])
+        except ValueError:
+            print(f"Invalid value for parameter {name}: {parts[i+1]}", file=sys.stderr)
+            sys.exit(1)
+        params[name] = value
+    return params
+
+def write_dummy_netcdf(output_path: Path):
+    """Create a minimal NetCDF file with dummy variables.
+
+    Variables:
+        temp    – 1‑D array of 10 random floats
+        precip  – 1‑D array of 10 random floats
+    """
+    ds = netCDF4.Dataset(str(output_path), "w", format="NETCDF4")
+    # Define a simple dimension
+    ds.createDimension("time", 10)
+    # Variable: temp
+    temp_var = ds.createVariable("temp", "f4", ("time",))
+    temp_var[:] = np.random.rand(10) * 20 + 280  # Kelvin-like values
+    # Variable: precip
+    precip_var = ds.createVariable("precip", "f4", ("time",))
+    precip_var[:] = np.random.rand(10) * 5  # mm/day-like values
+    ds.close()
+    print(f"Dummy NetCDF output written to {output_path}")
+
+def main():
+    # Step 1: read parameters (not used for dummy data, but validates file)
+    _ = read_params(PARAMS_FILE)
+    # Step 2: write dummy NetCDF output
+    write_dummy_netcdf(OUTPUT_FILE)
+
+if __name__ == "__main__":
+    main()
